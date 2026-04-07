@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎁 Сюрприз для тебя 🎁</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;700&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        min-height: 100vh;
+        font-family: 'Noto Serif JP', serif;
+        background: radial-gradient(circle at 20% 30%, #1f2a5a 0%, transparent 40%),
+                    radial-gradient(circle at 80% 70%, #2a1f5a 0%, transparent 40%),
+                    linear-gradient(135deg, #070b1f, #0f1535, #151a45);
+        background-attachment: fixed;
+        overflow-x: hidden;
+        padding: 2rem 1rem;
+    }
+
+    .stars {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 0;
+    }
+    .star {
+        position: absolute;
+        background: white;
+        border-radius: 50%;
+        opacity: 0;
+        animation: twinkle 3s ease-in-out infinite;
+    }
+    @keyframes twinkle {
+        0%, 100% { opacity: 0; transform: scale(0.8); }
+        50% { opacity: 0.8; transform: scale(1.2); }
+    }
+
+    .container {
+        position: relative;
+        z-index: 2;
+        max-width: 900px;
+        margin: 0 auto;
+    }
+
+    /* ПОДАРОК - улучшенная анимация */
+    .gift-section {
+        text-align: center;
+        margin-bottom: 2rem;
+    }
+    .gift-wrapper {
+        display: inline-block;
+        cursor: pointer;
+        position: relative;
+    }
+    .gift-wrapper:hover {
+        animation: shake 0.6s ease;
+    }
+    @keyframes shake {
+        0%,100% { transform: rotate(0); }
+        25% { transform: rotate(2deg); }
+        75% { transform: rotate(-2deg); }
+    }
+    .gift-box {
+        width: 260px;
+        height: 260px;
+        position: relative;
+        transition: transform 0.3s;
+    }
+    .gift-wrapper:hover .gift-box {
+        transform: scale(1.02);
+    }
+    .gift-lid {
+        width: 260px;
+        height: 80px;
+        background: linear-gradient(135deg, #ff6680, #ff2244);
+        border-radius: 25px 25px 0 0;
+        position: absolute;
+        top: 0;
+        transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        transform-origin: bottom;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        z-index: 3;
+    }
+    .gift-body {
+        width: 260px;
+        height: 180px;
+        background: linear-gradient(135deg, #ff8899, #ff4466);
+        border-radius: 0 0 25px 25px;
+        position: absolute;
+        bottom: 0;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+        overflow: hidden;
+    }
+    .gift-body::before {
+        content: "✨";
+        position: absolute;
+        font-size: 2rem;
+        bottom: 10px;
+        right: 10px;
+        opacity: 0.3;
+    }
+    .gift-body::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(circle, rgba(255,255,255,0.4), transparent 70%);
+        opacity: 0;
+        transition: 0.5s;
+        pointer-events: none;
+    }
+    .gift-open .gift-body::after {
+        opacity: 1;
+    }
+    .gift-ribbon-h {
+        width: 260px;
+        height: 22px;
+        background: #ffcc00;
+        position: absolute;
+        top: 90px;
+        z-index: 2;
+    }
+    .gift-ribbon-v {
+        width: 22px;
+        height: 180px;
+        background: #ffcc00;
+        position: absolute;
+        left: 119px;
+        bottom: 0;
+        z-index: 2;
+    }
+    .gift-bow {
+        width: 55px;
+        height: 55px;
+        background: #ffcc00;
+        border-radius: 50% 50% 0 50%;
+        position: absolute;
+        top: -28px;
+        left: 102px;
+        transform: rotate(45deg);
+        box-shadow: -12px -12px 0 #ffaa00;
+        z-index: 4;
+    }
+    .gift-bow::after {
+        content: "🎀";
+        position: absolute;
+        font-size: 1rem;
+        top: 15px;
+        left: 15px;
+        transform: rotate(-45deg);
+        opacity: 0.7;
+    }
+    .gift-open .gift-lid {
+        transform: translateY(-100px) rotateX(90deg);
+        opacity: 0;
+    }
+    .gift-open .gift-body {
+        animation: giftGlow 0.5s ease;
+    }
+    @keyframes giftGlow {
+        0%, 100% { box-shadow: 0 10px 25px rgba(0,0,0,0.3); }
+        50% { box-shadow: 0 0 50px rgba(255,102,128,0.9), 0 0 20px #ffcc00; }
+    }
+.gift-hint {
+    margin-top: 1rem;
+    opacity: 1;
+    transition: opacity 0.3s;
+    color: #ffe0f0;
+    text-shadow: 0 0 8px rgba(255, 170, 204, 0.5);
+    font-weight: 500;
+}
+
+    /* Контент после открытия */
+    .surprise-content {
+        display: none;
+        animation: fadeInUp 0.8s ease;
+    }
+    @keyframes fadeInUp {
+        from { opacity: 0; transform: translateY(30px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+        background: rgba(255, 255, 255, 0.08);
+        backdrop-filter: blur(16px);
+        border: 1px solid rgba(255, 200, 220, 0.3);
+        border-radius: 40px;
+        padding: 1.8rem;
+        margin-bottom: 1.5rem;
+        transition: all 0.3s;
+    }
+    .card:hover {
+        border-color: rgba(255, 200, 220, 0.6);
+        box-shadow: 0 5px 20px rgba(255,100,150,0.15);
+    }
+
+    h2 {
+        font-family: 'Playfair Display', serif;
+        font-size: 1.8rem;
+        background: linear-gradient(135deg, #f5b8d4, #c8a8ff);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+        margin-bottom: 1rem;
+        text-align: center;
+    }
+
+    /* Полароидные фото */
+    .polaroid-grid {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 1.5rem;
+        margin: 1rem 0;
+    }
+    .polaroid {
+        position: relative;
+        background: white;
+        padding: 10px 10px 20px 10px;
+        border-radius: 10px;
+        box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        transform: rotate(var(--rot, 0deg));
+        transition: all 0.3s;
+        width: 150px;
+        text-align: center;
+        cursor: pointer;
+    }
+    .polaroid::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: url('https://grainy-gradients.vercel.app/noise.svg');
+        opacity: 0.15;
+        pointer-events: none;
+        border-radius: 10px;
+    }
+    .polaroid:hover {
+        transform: translateY(-10px) scale(1.07) rotate(0deg);
+        box-shadow: 0 20px 30px rgba(0,0,0,0.3);
+    }
+    .polaroid img {
+        width: 130px;
+        height: 130px;
+        object-fit: cover;
+        border-radius: 5px;
+    }
+    .polaroid .caption {
+        font-size: 0.7rem;
+        color: #666;
+        margin-top: 8px;
+        font-family: cursive;
+    }
+
+    /* Контракт с редактируемой подписью */
+    .contract {
+        background: rgba(255, 245, 220, 0.15);
+        border-radius: 24px;
+        padding: 1.5rem;
+        text-align: center;
+        border: 1px dashed #ffaacc;
+    }
+    .contract p {
+        margin: 0.5rem 0;
+        font-size: 0.9rem;
+    }
+    .signature {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 1rem;
+        padding-top: 1rem;
+        border-top: 1px solid rgba(255,255,255,0.2);
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+    .sign-line {
+        text-align: center;
+        flex: 1;
+        min-width: 150px;
+    }
+    .sign-line input {
+        width: 100%;
+        background: rgba(255,255,255,0.15);
+        border: 1px solid rgba(255,200,220,0.5);
+        border-radius: 30px;
+        padding: 8px 12px;
+        color: white;
+        font-family: inherit;
+        font-size: 0.9rem;
+        text-align: center;
+        outline: none;
+        transition: all 0.3s;
+    }
+    .sign-line input:focus {
+        border-color: #ffaacc;
+        box-shadow: 0 0 10px rgba(255,170,204,0.3);
+    }
+    .sign-line input::placeholder {
+        color: rgba(255,255,255,0.4);
+    }
+
+    /* Генератор */
+    .randomizer {
+        text-align: center;
+    }
+    .random-plan {
+        background: rgba(0,0,0,0.3);
+        border-radius: 60px;
+        padding: 1rem;
+        margin: 1rem 0;
+        font-size: 1.1rem;
+        color: #ffddbb;
+        transition: all 0.3s;
+    }
+    .btn {
+        background: linear-gradient(135deg, rgba(255,200,220,0.6), rgba(200,150,255,0.6));
+        border: none;
+        padding: 12px 28px;
+        border-radius: 60px;
+        color: white;
+        cursor: pointer;
+        font-size: 1rem;
+        font-weight: bold;
+        transition: all 0.3s;
+    }
+    .btn:hover {
+        transform: scale(1.02);
+        box-shadow: 0 5px 20px rgba(255,100,150,0.3);
+    }
+
+    .question {
+        text-align: center;
+        font-size: 1.1rem;
+        color: #ffddbb;
+        background: rgba(0,0,0,0.2);
+        border-radius: 30px;
+        padding: 0.8rem;
+    }
+
+    .nav-links {
+        display: flex;
+        justify-content: center;
+        gap: 0.8rem;
+        flex-wrap: wrap;
+        margin-top: 2rem;
+    }
+    .nav-links a {
+        background: rgba(255, 255, 255, 0.08);
+        backdrop-filter: blur(12px);
+        padding: 10px 22px;
+        border-radius: 60px;
+        text-decoration: none;
+        color: #f0eaff;
+        font-size: 0.85rem;
+        transition: all 0.3s;
+    }
+    .nav-links a:hover {
+        background: rgba(255, 200, 220, 0.3);
+        transform: translateY(-2px);
+    }
+
+    .petal {
+        position: fixed;
+        pointer-events: none;
+        z-index: 100;
+        font-size: 1.2rem;
+        opacity: 0.6;
+        animation: fall linear infinite;
+    }
+    @keyframes fall {
+        0% { transform: translateY(-100px) rotate(0deg); opacity: 0; }
+        10% { opacity: 0.7; }
+        100% { transform: translateY(110vh) rotate(360deg); opacity: 0; }
+    }
+</style>
+</head>
+<body>
+
+<div class="stars" id="stars"></div>
+
+<div class="container">
+    <!-- ПОДАРОК -->
+    <div class="gift-section">
+        <div class="gift-wrapper" id="giftWrapper">
+            <div class="gift-box" id="giftBox">
+                <div class="gift-lid"></div>
+                <div class="gift-body">
+                    <div class="gift-ribbon-h"></div>
+                    <div class="gift-ribbon-v"></div>
+                    <div class="gift-bow"></div>
+                </div>
+            </div>
+        </div>
+        <p class="gift-hint" id="giftHint">🎁 нажми на подарок, чтобы открыть 🎁</p>
+    </div>
+
+    <!-- СКРЫТЫЙ КОНТЕНТ (появится после открытия) -->
+    <div id="surpriseContent" class="surprise-content">
+
+        <!-- 1. Пожелание -->
+        <div class="card">
+            <h2>💗 пожелание 💗</h2>
+            <p style="text-align: center; font-size: 1.1rem; line-height: 1.6;">
+                ✨ Пусть каждый день приносит улыбку,<br>
+                а все мечты сбываются в самый неожиданный момент.<br>
+                Ты — невероятная, и я счастлива, что ты есть в моей жизни!<br>
+                💗
+            </p>
+        </div>
+
+        <!-- 2. Фотки как на полароиде -->
+        <div class="card">
+            <h2>📸 Polaroid-воспоминания 📸</h2>
+            <div class="polaroid-grid" id="polaroidGrid"></div>
+        </div>
+
+        <!-- 3. Вопрос-подсказка -->
+        <div class="card">
+            <h2>❓ вопрос-подсказка ❓</h2>
+            <div class="question">
+                🔍 <strong>что же ждет тебя в подарке?</strong><br>
+                Подсказка: "это небольшая частичка меня которая всегда будет с тобой, даже когда мы не рядом" <br>
+                💡 отдам его при встрече 😊 
+            </div>
+        </div>
+
+        <!-- 4. Контракт дружбы с редактируемой подписью -->
+        <div class="card">
+            <h2>📜 контракт дружбы 📜</h2>
+            <div class="contract">
+                <p>✨ Мы, нижеподписавшиеся, не совсем нормальные, но идеально подходящие друг другу, торжественно обещаем: ✨</p>
+                <p>💔 быть рядом, даже когда внутри всё ломается и нет сил объяснять</p>
+                <p>😂 смеяться до слёз с тупых шуток, которые никто кроме нас не понимает</p>
+                <p>📱 кидать друг другу всё подряд: от мемов до мыслей в 3 часа ночи</p>
+                <p>🫀 не обесценивать чувства друг друга, даже если «ну это же фигня»</p>
+                <p>🗣 говорить честно, а не «как проще», даже если правда звучит криво</p>
+                <p>🚪 не уходить молча, если что-то болит</p>
+                <p>🌧 держаться друг за друга в самые дерьмовые дни</p>
+                <p>🌍 не потеряться, даже если жизнь раскидает нас по разным сторонам</p>
+                <p>🔥 выполнить хотя бы часть наших безумных планов (остальное — по ситуации)</p>
+                <p>🧠 напоминать друг другу, кто мы есть, когда сами забываем</p>
+                <p>🫂 не дать друг другу окончательно сломаться</p>
+                <p>✼ •• ┈┈┈┈๑⋅⋯ ୨˚୧ ⋯⋅๑┈┈┈┈ •• ✼</p>
+                <p>этот контракт:</p>
+                <p>не имеет срока действия</p>
+                <p>и не может быть расторгнут без взаимного «ты чё, офигела?»</p>
+                <div class="signature">
+                    <div class="sign-line">
+                        <input type="text" id="signYourName" placeholder="твоё имя..." value="">
+                    </div>
+                    <div class="sign-line">
+                        <input type="text" id="signMyName" placeholder="моё имя..." value="">
+                    </div>
+                </div>
+                <p style="font-size: 0.7rem; margin-top: 1rem; opacity: 0.6;">✍️ нажми на поле, чтобы ввести имя</p>
+            </div>
+        </div>
+
+        <!-- 5. Генератор случайного дела -->
+        <div class="card">
+            <h2>🎲 генератор дел на сегодня 🎲</h2>
+            <div class="randomizer">
+                <div class="random-plan" id="randomPlan">
+                    ✨ нажми на кнопку ✨
+                </div>
+                <button class="btn" id="generateBtn">🎲 что делаем сегодня?</button>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- НАВИГАЦИЯ -->
+    <div class="nav-links">
+        <a href="index.html">🏠 главная</a>
+        <a href="memes.html">🎭 кринж в картинках</a>
+        <a href="photos.html">❓ викторина + история</a>
+        <a href="quest.html"> 👾 письма</a>
+        <a href="future.html">⭐ наши планы</a>
+       
+    </div>
+</div>
+
+<script>
+    // ========== ФОТОГРАФИИ ДЛЯ ПОЛАРОИДА (ЗАМЕНИТЕ НА СВОИ) ==========
+    const polaroidPhotos = [
+        { src: "mu.jpg", caption: "наш первый кринж 📸" },
+        { src: "mu1.jpg", caption: "тот самый день 💗" },
+        { src: "mu2.jpg", caption: "безумный смех 🤪" },
+        { src: "mu3.jpg", caption: "лучшие моменты ✨" }
+    ];
+
+    // ========== ВСЕ ПЛАНЫ ==========
+    const allPlans = [
+        "🍦 съесть мороженое на закате", "🌊 искупаться в море/речке", "🚲 покататься на великах ночью",
+        "🍉 устроить пикник в парке", "📸 сделать 100 глупых фото", "🎤 спеть в караоке",
+        "🌙 не спать до рассвета", "🍕 съесть целую пиццу вдвоём", "🎬 посмотреть ужастик под одеялом",
+        "🌸 посадить цветок", "🌱 купить семена и вырастить растение", "🚶‍♀️ пройти 100 000 шагов",
+        "🫲 выучить язык жестов", "🕯️ сделать свечи своими руками", "🎲 устроить день настольных игр",
+        "🧩 собрать пазл", "🏕️ сделать ночёвку в палатке", "👕 вышить фразы на футболках",
+        "🎭 сделать маску своими руками", "👘 день бюджетных косплеев", "💌 незаметно подкинуть письмо прохожему",
+        "🐠 завести рыбку", "🎉 придумать собственный праздник", "📸 повторить детские фото сейчас",
+        "🥗 неделю полезно питаться", "🫧 купить орбизы и наполнить ими тазик", "🍰 съесть торт стаканами",
+        "🍦 неделя мороженого", "🍓 приготовить фрукты в стекле", "🧩 научиться собирать кубик Рубика",
+        "🚆 поехать в другой город", "🎬 снять мини-фильм", "🎨 обмен рисунками", "👗 кастомизировать старую одежду",
+        "🎣 сходить на рыбалку", "👋 завести новые знакомства", "🎤 снять свой стендап", "💐 подарить букет маме",
+        "🥤 приготовить лимонад", "📺 посмотреть 10 аниме", "📼 день ностальгии", "🍕 приготовить пиццу",
+        "📵 день без гаджетов", "🏆 попробовать побить рекорды Гиннеса", "🧼 устроить мыльную вечеринку",
+        "💇‍♀️ сплести расточки", "🎵 записать песню", "💅 сделать маникюр в цвет глаз", "💎 сделать парное украшение",
+        "🪡 попробовать шить крестиком", "🎭 снять пародию", "📱 начать вести свой ТГК/ТТ/YouTube",
+        "🎒 снять тревел-блог", "🤸‍♀️ посетить батутный центр", "🏖️ сделать что-то из песка",
+        "🎬 смонтировать видео в конце лета", "🍎 сделать компот", "🔥 отметить Ивана Купала",
+        "🎂 испечь торт вместе", "🍜 приготовить лапшу в 3 часа ночи", "🎮 пройти игру вдвоём",
+        "💌 написать друг другу письма", "🌧️ гулять под дождём", "🕹️ найти старую приставку",
+        "🧸 сходить в магазин игрушек", "🎨 покрасить волосы в странный цвет", "📷 сделать фотосессию в лифте",
+        "🍔 съесть бургер больше своей головы", "🌞 встретить рассвет", "🧘 позаниматься йогой и поржать",
+        "🍿 посмотреть 3 фильма подряд", "🇯🇵 попробовать новую кухню", "🎈 надуть 100 шариков",
+        "🎁 сделать сюрприз просто так", "💗 обнять так, чтобы забыть всё плохое", "✨ продолжать список самой",
+        "🔥 пожарить зефир на костре", "🌌 лежать на траве и смотреть на облака", "🎒 собраться в спонтанную поездку",
+        "📖 начать писать собственную книгу", "📅 сделать и распечатать календарь", "🎨 сходить в сешку", "🍯 сделать варенье"
+    ];
+
+    // Звук открытия
+    const openSound = new Audio('https://cdn.pixabay.com/download/audio/2022/03/15/audio_115b9bfa6f.mp3');
+
+    // Звёзды
+    function createStars() {
+        const starsContainer = document.getElementById('stars');
+        for (let i = 0; i < 120; i++) {
+            const star = document.createElement('div');
+            star.classList.add('star');
+            star.style.left = Math.random() * 100 + '%';
+            star.style.top = Math.random() * 100 + '%';
+            star.style.width = Math.random() * 3 + 1 + 'px';
+            star.style.height = star.style.width;
+            star.style.animationDelay = Math.random() * 5 + 's';
+            star.style.animationDuration = 2 + Math.random() * 4 + 's';
+            starsContainer.appendChild(star);
+        }
+    }
+    createStars();
+
+    // Конфетти
+    function createConfetti() {
+        for (let i = 0; i < 150; i++) {
+            const c = document.createElement('div');
+            c.textContent = ['🎉', '💗', '✨', '🎁', '🌸', '⭐', '🫧', '🎀'][Math.floor(Math.random() * 8)];
+            c.style.position = 'fixed';
+            c.style.left = Math.random() * 100 + '%';
+            c.style.top = '-20px';
+            c.style.fontSize = (15 + Math.random() * 25) + 'px';
+            c.style.animation = `fall ${1 + Math.random() * 2.5}s linear forwards`;
+            c.style.pointerEvents = 'none';
+            c.style.zIndex = '1000';
+            document.body.appendChild(c);
+            setTimeout(() => c.remove(), 3000);
+        }
+    }
+
+    // Открытие подарка
+    let isOpened = false;
+    const giftWrapper = document.getElementById('giftWrapper');
+    const giftBox = document.getElementById('giftBox');
+    const surpriseContent = document.getElementById('surpriseContent');
+    const giftHint = document.getElementById('giftHint');
+
+    giftWrapper.addEventListener('click', () => {
+        if (isOpened) return;
+        isOpened = true;
+        
+        // Звук открытия
+        openSound.play().catch(e => console.log('Звук не загрузился'));
+        
+        giftBox.classList.add('gift-open');
+        giftHint.innerHTML = '🎁 подарок открыт! 🎁<br>✨ смотри, что внутри ✨';
+        giftHint.style.opacity = '1';
+        setTimeout(() => {
+            surpriseContent.style.display = 'block';
+            createConfetti();
+            // Сохраняем имена в localStorage
+            const savedYourName = localStorage.getItem('signYourName');
+            const savedMyName = localStorage.getItem('signMyName');
+            if (savedYourName) document.getElementById('signYourName').value = savedYourName;
+            if (savedMyName) document.getElementById('signMyName').value = savedMyName;
+        }, 600);
+    });
+
+    // Сохранение подписей
+    const signYourName = document.getElementById('signYourName');
+    const signMyName = document.getElementById('signMyName');
+    if (signYourName) {
+        signYourName.addEventListener('input', () => {
+            localStorage.setItem('signYourName', signYourName.value);
+        });
+    }
+    if (signMyName) {
+        signMyName.addEventListener('input', () => {
+            localStorage.setItem('signMyName', signMyName.value);
+        });
+    }
+
+    // Загрузка полароидных фото
+    function loadPolaroids() {
+        const grid = document.getElementById('polaroidGrid');
+        grid.innerHTML = '';
+        polaroidPhotos.forEach((photo, index) => {
+            const polaroid = document.createElement('div');
+            polaroid.className = 'polaroid';
+            const rot = (Math.random() - 0.5) * 6;
+            polaroid.style.setProperty('--rot', rot + 'deg');
+            polaroid.innerHTML = `
+                <img src="${photo.src}" alt="${photo.caption}" onerror="this.src='https://placehold.co/130x130/2a3a5a/white?text=Фото+${index+1}'">
+                <div class="caption">${photo.caption}</div>
+            `;
+            grid.appendChild(polaroid);
+        });
+    }
+    loadPolaroids();
+
+    // Генератор случайного дела с эффектом "перемешивания"
+    const randomPlanEl = document.getElementById('randomPlan');
+    const generateBtn = document.getElementById('generateBtn');
+
+    function getRandomPlan() {
+        const randomIndex = Math.floor(Math.random() * allPlans.length);
+        return allPlans[randomIndex];
+    }
+
+    generateBtn.addEventListener('click', () => {
+        let i = 0;
+        const interval = setInterval(() => {
+            randomPlanEl.innerHTML = allPlans[Math.floor(Math.random() * allPlans.length)];
+            i++;
+            if (i > 10) {
+                clearInterval(interval);
+                randomPlanEl.innerHTML = `🎯 ${getRandomPlan()} 🎯`;
+            }
+        }, 50);
+    });
+
+    // Падающие лепестки
+    const petals = ['🌸', '💗', '✨', '⭐', '🫧', '🎀', '💖', '💕', '🌟', '🌺', '🍃'];
+    function createPetal() {
+        const petal = document.createElement('div');
+        petal.className = 'petal';
+        petal.textContent = petals[Math.floor(Math.random() * petals.length)];
+        petal.style.left = Math.random() * 100 + '%';
+        petal.style.animationDuration = 5 + Math.random() * 8 + 's';
+        petal.style.fontSize = 1 + Math.random() * 1.5 + 'rem';
+        petal.style.opacity = 0.4 + Math.random() * 0.5;
+        document.body.appendChild(petal);
+        setTimeout(() => petal.remove(), 10000);
+    }
+    setInterval(createPetal, 350);
+</script>
+</body>
+</html>

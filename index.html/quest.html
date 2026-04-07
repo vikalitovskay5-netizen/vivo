@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Письма для тебя 💌</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;700&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        min-height: 100vh;
+        font-family: 'Noto Serif JP', serif;
+        color: rgba(255, 255, 255, 0.95);
+        background:
+            radial-gradient(ellipse at 20% 30%, rgba(180, 150, 255, 0.15), transparent 40%),
+            radial-gradient(ellipse at 80% 70%, rgba(255, 150, 200, 0.12), transparent 45%),
+            linear-gradient(135deg, #0a0f2a 0%, #141b3b 50%, #1a1f4a 100%);
+        background-attachment: fixed;
+        overflow-x: hidden;
+        padding: 2rem 1rem;
+        position: relative;
+    }
+
+    .stars {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 0;
+    }
+    .star {
+        position: absolute;
+        background: white;
+        border-radius: 50%;
+        opacity: 0;
+        animation: twinkle 3s ease-in-out infinite;
+    }
+    @keyframes twinkle {
+        0%, 100% { opacity: 0; transform: scale(0.8); }
+        50% { opacity: 0.8; transform: scale(1.2); }
+    }
+
+    .container {
+        position: relative;
+        z-index: 2;
+        max-width: 850px;
+        margin: 0 auto;
+    }
+
+    .hero-card {
+        background: rgba(20, 30, 65, 0.6);
+        backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 200, 220, 0.3);
+        border-radius: 56px;
+        padding: 2.2rem 1.8rem;
+        margin-bottom: 2rem;
+        text-align: center;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+        animation: floatGlow 4s ease-in-out infinite;
+    }
+    @keyframes floatGlow {
+        0%, 100% { transform: translateY(0px); }
+        50% { transform: translateY(-5px); }
+    }
+
+    h1 {
+        font-family: 'Playfair Display', serif;
+        font-size: clamp(2.2rem, 7vw, 4rem);
+        background: linear-gradient(135deg, #f5b8d4, #c8a8ff, #9ad4ff);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+        margin-bottom: 0.8rem;
+    }
+
+    .sub {
+        font-size: 1rem;
+        opacity: 0.85;
+        color: #ddd5ff;
+    }
+
+    .letter {
+        background: rgba(25, 35, 70, 0.55);
+        backdrop-filter: blur(16px);
+        border: 1px solid rgba(255, 200, 220, 0.2);
+        border-radius: 40px;
+        margin-bottom: 1.5rem;
+        overflow: hidden;
+        transition: all 0.4s;
+    }
+    .letter:hover {
+        border-color: rgba(255, 180, 200, 0.5);
+    }
+
+    .letter-header {
+        display: flex;
+        align-items: center;
+        gap: 1.2rem;
+        padding: 1.3rem 1.8rem;
+        cursor: pointer;
+        transition: all 0.3s;
+        background: linear-gradient(90deg, rgba(255, 220, 240, 0.08), transparent);
+    }
+    .letter-header:hover {
+        background: linear-gradient(90deg, rgba(255, 200, 220, 0.15), rgba(255, 200, 220, 0.03));
+        padding-left: 2.2rem;
+    }
+
+    .letter-icon {
+        font-size: 2.2rem;
+    }
+    .letter-title {
+        flex: 1;
+        font-size: 1.2rem;
+        font-weight: bold;
+        color: #ffeedd;
+    }
+    .letter-arrow {
+        font-size: 1.4rem;
+        transition: transform 0.4s ease;
+        color: #ffaacc;
+    }
+    .letter.open .letter-arrow {
+        transform: rotate(180deg);
+    }
+    .letter-content {
+        max-height: 0;
+        padding: 0 1.8rem;
+        overflow: hidden;
+        transition: max-height 0.6s ease-out, padding 0.3s ease;
+    }
+    .letter.open .letter-content {
+        max-height: 900px;
+        padding: 1.2rem 1.8rem 1.8rem;
+        border-top: 1px solid rgba(255, 200, 220, 0.2);
+    }
+
+    .poem, .song-lyrics, .wish {
+        background: rgba(0, 0, 0, 0.3);
+        border-radius: 28px;
+        padding: 1.5rem;
+        margin: 1rem 0;
+    }
+    .poem {
+        font-style: italic;
+        line-height: 1.9;
+        text-align: center;
+        color: #f5e6d3;
+    }
+    .song-lyrics {
+        white-space: pre-line;
+        line-height: 1.7;
+        color: #d4e0ff;
+        max-height: 300px;
+        overflow-y: auto;
+    }
+    .song-lyrics::-webkit-scrollbar {
+        width: 4px;
+    }
+    .song-lyrics::-webkit-scrollbar-track {
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 10px;
+    }
+    .song-lyrics::-webkit-scrollbar-thumb {
+        background: #ffaacc;
+        border-radius: 10px;
+    }
+    .wish {
+        text-align: center;
+        line-height: 1.8;
+    }
+
+    .video-preview {
+        position: relative;
+        width: 100%;
+        max-width: 500px;
+        margin: 20px auto;
+        border-radius: 28px;
+        overflow: hidden;
+        cursor: pointer;
+        transition: 0.3s;
+    }
+    .video-preview:hover {
+        transform: scale(1.02);
+    }
+    .video-preview img {
+        width: 100%;
+        display: block;
+    }
+    .play-button {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        font-size: 55px;
+        color: white;
+        background: rgba(0,0,0,0.5);
+        border-radius: 50%;
+        width: 80px;
+        height: 80px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .player-btn {
+        background: linear-gradient(135deg, rgba(255,200,220,0.6), rgba(200,150,255,0.6));
+        border: none;
+        padding: 12px 32px;
+        border-radius: 60px;
+        color: white;
+        cursor: pointer;
+        font-size: 1rem;
+        font-weight: bold;
+        transition: all 0.3s;
+    }
+    .player-btn:hover {
+        transform: scale(1.05);
+    }
+
+    /* Стили для тортика */
+    .candle {
+        text-align: center;
+        cursor: pointer;
+        transition: transform 0.2s;
+    }
+    .candle:hover {
+        transform: scale(1.1);
+    }
+    .flame {
+        font-size: 1.8rem;
+        filter: drop-shadow(0 0 8px orange);
+        transition: all 0.3s;
+        margin-bottom: -5px;
+    }
+    .flame.out {
+        opacity: 0;
+        transform: scale(0);
+    }
+    .number {
+        font-size: 2.8rem;
+        font-weight: bold;
+        line-height: 1;
+    }
+    .one {
+        color: #ff6680;
+        text-shadow: 0 0 10px #ff6680;
+    }
+    .two {
+        color: #6680ff;
+        text-shadow: 0 0 10px #6680ff;
+    }
+    .base {
+        width: 24px;
+        height: 8px;
+        background: #ffaa88;
+        border-radius: 4px;
+        margin: 5px auto 0;
+    }
+
+    .nav-links {
+        display: flex;
+        justify-content: center;
+        gap: 0.8rem;
+        flex-wrap: wrap;
+        margin-top: 2.5rem;
+    }
+    .nav-links a {
+        background: rgba(255, 255, 255, 0.08);
+        backdrop-filter: blur(12px);
+        padding: 10px 22px;
+        border-radius: 60px;
+        text-decoration: none;
+        color: #f0eaff;
+        font-size: 0.85rem;
+        transition: all 0.3s;
+    }
+    .nav-links a:hover {
+        background: rgba(255, 200, 220, 0.3);
+        transform: translateY(-2px);
+    }
+
+    .petal {
+        position: fixed;
+        pointer-events: none;
+        z-index: 100;
+        font-size: 1.3rem;
+        opacity: 0.6;
+        animation: fall linear infinite;
+    }
+    @keyframes fall {
+        0% { transform: translateY(-100px) rotate(0deg); opacity: 0; }
+        10% { opacity: 0.7; }
+        100% { transform: translateY(110vh) rotate(360deg); opacity: 0; }
+    }
+</style>
+</head>
+<body>
+
+<div class="stars" id="stars"></div>
+
+<div class="container">
+    <div class="hero-card">
+        <h1>💌 письма для тебя 💌</h1>
+        <p class="sub">открой каждое — там спрятаны тёплые слова, музыка и сюрпризы</p>
+    </div>
+
+    <!-- ПИСЬМО 1: ВИДЕО -->
+    <div class="letter" id="letter1">
+        <div class="letter-header" onclick="toggleLetter('letter1')">
+            <div class="letter-icon">🎥</div>
+            <div class="letter-title">видео-поздравление</div>
+            <div class="letter-arrow">▼</div>
+        </div>
+        <div class="letter-content">
+            <p style="text-align: center; margin-bottom: 10px;">🎬 я записала тебе кое-что особенное... нажми 💗</p>
+            <a href="https://youtu.be/4jEGbb_CvT8" target="_blank">
+                <div class="video-preview">
+                    <img src="preview.jpg" alt="видео поздравление" onerror="this.src='https://placehold.co/600x400/2a3a5a/white?text=Видео+поздравление'">
+                    <div class="play-button">▶</div>
+                </div>
+            </a>
+            <p style="font-size: 0.8rem; text-align: center; opacity: 0.6;">откроется на YouTube 💗</p>
+        </div>
+    </div>
+
+    <!-- ПИСЬМО 2: СТИХ -->
+<div class="letter" id="letter2">
+    <div class="letter-header" onclick="toggleLetter('letter2')">
+        <div class="letter-icon">📝</div>
+        <div class="letter-title">стих для тебя</div>
+        <div class="letter-arrow">▼</div>
+    </div>
+    <div class="letter-content">
+        <div class="poem">
+            🌸<br>
+            давно тебе семнадцать<br>
+            расскажи мне, даже если вкратце<br>
+            сколько боли ты в себе таскаешь<br>
+            слёзы ты ведь вытираешь<br>
+            <br>
+            мы с тобой идём как вне сюжета<br>
+            пока в доме доиграет наша старая кассета<br>
+            эта песня была уже пропета<br>
+            по пятам у парапета<br>
+            <br>
+            плохой приход, вина хуёвого штакета<br>
+            от этой строчки ты должна быть уже раздета<br>
+            мы с тобой не идеальны, правда<br>
+            но откуда знаем мы, что это пропаганда?<br>
+            <br>
+            это новый стиль от авангарда<br>
+            который взрывает как петарда<br>
+            ты как инфаркт миокарда<br>
+            ведь твои чувства — это летально<br>
+            <br>
+            быть тобой вообще легально?<br>
+            это сексуально как миньет или анально<br>
+            и потенциально это актуально<br>
+            но некоторые ведут себя нахально<br>
+            💗
+        </div>
+        <p style="font-size: 0.75rem; text-align: center; opacity: 0.5;">❤️ твой личный поэт</p>
+    </div>
+</div>
+
+    <!-- ПИСЬМО 3: ПЕСНЯ -->
+    <div class="letter" id="letter3">
+        <div class="letter-header" onclick="toggleLetter('letter3')">
+            <div class="letter-icon">🎵</div>
+            <div class="letter-title">песня, которая про нас</div>
+            <div class="letter-arrow">▼</div>
+        </div>
+        <div class="letter-content">
+            <div class="song-lyrics">
+                🎶<br>
+                Я-а люблю тебя-а<br>
+                Вода, стекает с меня-а<br>
+                <br>
+                Твои мечты исполняются прям тут<br>
+                Большая жопа, она прыгает — батут<br>
+                Играю в игры, она думает: игрок<br>
+                Я спрятал всё своё сокровище в носок<br>
+                <br>
+                Расскажи все секреты, никто не узнает<br>
+                Расскажи все секреты, а я буду молчать<br>
+                Расскажи все секреты, на них мне поебать<br>
+                <br>
+                Мне надо лишь преданность мне<br>
+                Я-а люблю тебя-а<br>
+                Вода, стекает с меня-а<br>
+                <br>
+                И она думае, и она думае<br>
+                И она думае, и она думае-иет<br>
+                🎧
+            </div>
+            <div id="hiddenPlayer" style="display: none; margin-top: 1.2rem; text-align: center;">
+                <button id="playSongBtn" class="player-btn">🎵 включить песню</button>
+            </div>
+            <p style="font-size: 0.75rem; text-align: center; opacity: 0.6; margin-top: 0.8rem;">🎤 эта песня — наш гимн 💗</p>
+        </div>
+    </div>
+
+    <!-- ПИСЬМО 4: ПОЖЕЛАНИЕ -->
+    <div class="letter" id="letter4">
+        <div class="letter-header" onclick="toggleLetter('letter4')">
+            <div class="letter-icon">💗</div>
+            <div class="letter-title">моё главное пожелание</div>
+            <div class="letter-arrow">▼</div>
+        </div>
+        <div class="letter-content">
+            <div class="wish">
+                🌟<br>
+                Желаю тебе:<br>
+                💫 чтобы каждый день начинался с улыбки<br>
+                💫 чтобы все твои мечты сбывались, даже самые странные<br>
+                💫 чтобы у тебя всегда была сила на новые приключения<br>
+                💫 чтобы мы продолжали создавать эмоции, смеяться до слёз и поддерживать друг друга<br>
+                <br>
+                <span style="font-size: 1.1rem;">✨ Ты — лучшая. Спасибо, что ты есть. ✨</span><br>
+                💗
+            </div>
+        </div>
+    </div>
+
+   <!-- ПИСЬМО 5: ТОРТ -->
+<div class="letter" id="letter5">
+    <div class="letter-header" onclick="toggleLetter('letter5')">
+        <div class="letter-icon">🎂</div>
+        <div class="letter-title">загадай желание</div>
+        <div class="letter-arrow">▼</div>
+    </div>
+    <div class="letter-content">
+        <div style="text-align: center;">
+            <p style="margin-bottom: 1rem;">🎵 загадай желание и задуй свечки 🎵</p>
+            
+            <div style="position: relative; display: inline-block; margin: 1rem auto;">
+                <!-- СВЕЧИ - ПОДНЯТЫ ВВЕРХ -->
+                <div style="position: absolute; top: -75px; left: 50%; transform: translateX(-50%); display: flex; gap: 50px;">
+                    <div id="candle1" class="candle">
+                        <div id="flame1" class="flame">🔥</div>
+                        <div class="number one">1</div>
+                        <div class="base"></div>
+                    </div>
+                    <div id="candle7" class="candle">
+                        <div id="flame7" class="flame">🔥</div>
+                        <div class="number two">7</div>
+                        <div class="base"></div>
+                    </div>
+                </div>
+
+                <!-- ТОРТ -->
+                <div style="width: 200px; height: 110px; background: linear-gradient(135deg, #f5b8a0, #e8957a); border-radius: 20px 20px 35px 35px; position: relative; box-shadow: 0 12px 25px rgba(0,0,0,0.25); margin-top: 20px;">
+                    <div style="height: 25px; background: linear-gradient(135deg, #ffddcc, #ffccaa); border-radius: 18px 18px 0 0;"></div>
+                    <div style="position: absolute; top: 22px; width: 100%; height: 10px; background: repeating-radial-gradient(circle at 10px 5px, #ffe0cc, #ffe0cc 8px, #ffccaa 8px, #ffccaa 16px);"></div>
+                    <div style="position: absolute; top: 38px; left: 15px; font-size: 1.3rem;">🌸</div>
+                    <div style="position: absolute; top: 38px; right: 15px; font-size: 1.3rem;">⭐</div>
+                    <div style="position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%); font-size: 0.7rem; color: #fff3e0; background: rgba(0,0,0,0.2); padding: 3px 10px; border-radius: 30px;">💗 с днём рождения 💗</div>
+                    <div style="position: absolute; bottom: 5px; left: 18px; font-size: 0.9rem;">🍓</div>
+                    <div style="position: absolute; bottom: 5px; right: 18px; font-size: 0.9rem;">🍒</div>
+                </div>
+            </div>
+            
+            <div id="cakeMessage" style="margin-top: 1.2rem; font-size: 1rem; opacity: 0; transition: all 0.5s; color: #ffddbb;">
+                ✨✨✨ желание обязательно сбудется! ✨✨✨
+            </div>
+            <button id="resetCakeBtn" class="player-btn" style="margin-top: 1rem; padding: 8px 28px; font-size: 0.85rem; display: none;">🎂 зажечь свечи снова</button>
+        </div>
+    </div>
+</div>
+    <!-- НАВИГАЦИЯ -->
+    <div class="nav-links">
+        <a href="index.html">🏠 главная</a>
+        <a href="memes.html">🎭 кринж в картинках</a>
+        <a href="photos.html">📸 викторина </a>
+        <a href="future.html">⭐ наши планы</a>
+         <a href="and.html">🔗 💋💋💋</a>
+    </div>
+</div>
+
+<script>
+    function toggleLetter(id) {
+        const element = document.getElementById(id);
+        if (element) element.classList.toggle('open');
+    }
+
+    // Плеер для песни
+    document.addEventListener('DOMContentLoaded', function() {
+        const letter3 = document.getElementById('letter3');
+        if (!letter3) return;
+        let songAudio = null, isPlaying = false, playerShown = false;
+        function initPlayer() {
+            if (playerShown) return;
+            const hiddenPlayer = document.getElementById('hiddenPlayer');
+            const playBtn = document.getElementById('playSongBtn');
+            if (!hiddenPlayer || !playBtn) return;
+            hiddenPlayer.style.display = 'block';
+            playerShown = true;
+            songAudio = new Audio("pesna.mp3");
+            playBtn.addEventListener('click', function() {
+                if (isPlaying) {
+                    songAudio.pause();
+                    playBtn.innerHTML = '🎵 включить песню';
+                } else {
+                    songAudio.play().catch(() => {
+                        playBtn.innerHTML = '⚠️ нажми снова';
+                        setTimeout(() => { playBtn.innerHTML = '🎵 включить песню'; }, 1500);
+                    });
+                    playBtn.innerHTML = '⏸ пауза';
+                }
+                isPlaying = !isPlaying;
+            });
+        }
+        const observer = new MutationObserver(() => {
+            if (letter3.classList.contains('open')) initPlayer();
+        });
+        observer.observe(letter3, { attributes: true, attributeFilter: ['class'] });
+    });
+
+    // Звёзды
+    function createStars() {
+        const starsContainer = document.getElementById('stars');
+        for (let i = 0; i < 120; i++) {
+            const star = document.createElement('div');
+            star.classList.add('star');
+            star.style.left = Math.random() * 100 + '%';
+            star.style.top = Math.random() * 100 + '%';
+            star.style.width = Math.random() * 3 + 1 + 'px';
+            star.style.height = star.style.width;
+            star.style.animationDelay = Math.random() * 5 + 's';
+            star.style.animationDuration = 2 + Math.random() * 4 + 's';
+            starsContainer.appendChild(star);
+        }
+    }
+    createStars();
+
+    // Тортик со свечами
+    (function() {
+        let blown = 0;
+        const flame1 = document.getElementById('flame1');
+        const flame7 = document.getElementById('flame7');
+        const cakeMessage = document.getElementById('cakeMessage');
+        const resetBtn = document.getElementById('resetCakeBtn');
+
+        function createConfetti() {
+            for (let i = 0; i < 60; i++) {
+                let c = document.createElement("div");
+                c.className = "confetti";
+                c.style.position = "fixed";
+                c.style.left = Math.random() * 100 + "vw";
+                c.style.top = "-20px";
+                c.style.width = "10px";
+                c.style.height = "10px";
+                c.style.backgroundColor = `hsl(${Math.random() * 360}, 100%, 70%)`;
+                c.style.borderRadius = "2px";
+                c.style.pointerEvents = "none";
+                c.style.zIndex = "1000";
+                c.style.animation = `fall ${2 + Math.random() * 2}s linear forwards`;
+                document.body.appendChild(c);
+                setTimeout(() => c.remove(), 4000);
+            }
+        }
+
+        const style = document.createElement('style');
+        style.textContent = `@keyframes fall { 0% { transform: translateY(-20px) rotate(0deg); opacity: 1; } 100% { transform: translateY(100vh) rotate(360deg); opacity: 0; } }`;
+        document.head.appendChild(style);
+
+        function blow(flame) {
+            if (!flame.classList.contains('out')) {
+                flame.classList.add('out');
+                blown++;
+            }
+            if (blown === 2) {
+                setTimeout(() => {
+                    cakeMessage.style.opacity = '1';
+                    createConfetti();
+                    resetBtn.style.display = 'inline-block';
+                }, 300);
+            }
+        }
+
+        if (flame1) {
+            document.getElementById('candle1').onclick = (e) => {
+                e.stopPropagation();
+                blow(flame1);
+            };
+        }
+        if (flame7) {
+            document.getElementById('candle7').onclick = (e) => {
+                e.stopPropagation();
+                blow(flame7);
+            };
+        }
+        if (resetBtn) {
+            resetBtn.onclick = () => {
+                flame1.classList.remove('out');
+                flame7.classList.remove('out');
+                blown = 0;
+                cakeMessage.style.opacity = '0';
+                resetBtn.style.display = 'none';
+            };
+        }
+    })();
+
+    // Лепестки
+    const petals = ['🌸', '💗', '✨', '⭐', '🫧', '🎀', '💖', '💕', '🌟', '🌺', '🍃'];
+    function createPetal() {
+        const petal = document.createElement('div');
+        petal.className = 'petal';
+        petal.textContent = petals[Math.floor(Math.random() * petals.length)];
+        petal.style.left = Math.random() * 100 + '%';
+        petal.style.animationDuration = 5 + Math.random() * 8 + 's';
+        petal.style.fontSize = 1 + Math.random() * 1.5 + 'rem';
+        petal.style.opacity = 0.4 + Math.random() * 0.5;
+        document.body.appendChild(petal);
+        setTimeout(() => petal.remove(), 10000);
+    }
+    setInterval(createPetal, 350);
+</script>
+</body>
+</html>

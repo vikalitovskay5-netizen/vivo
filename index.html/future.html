@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Наши планы на лето ☀️</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;700&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        min-height: 100vh;
+        font-family: 'Noto Serif JP', serif;
+        color: rgba(255, 255, 255, 0.95);
+        background:
+            radial-gradient(ellipse at 20% 30%, rgba(180, 150, 255, 0.15), transparent 40%),
+            radial-gradient(ellipse at 80% 70%, rgba(255, 150, 200, 0.12), transparent 45%),
+            linear-gradient(135deg, #0a0f2a 0%, #141b3b 50%, #1a1f4a 100%);
+        background-attachment: fixed;
+        overflow-x: hidden;
+        padding: 2rem 1rem;
+    }
+
+    .stars {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 0;
+    }
+    .star {
+        position: absolute;
+        background: white;
+        border-radius: 50%;
+        opacity: 0;
+        animation: twinkle 3s ease-in-out infinite;
+    }
+    @keyframes twinkle {
+        0%, 100% { opacity: 0; transform: scale(0.8); }
+        50% { opacity: 0.8; transform: scale(1.2); }
+    }
+
+    .container {
+        position: relative;
+        z-index: 2;
+        max-width: 900px;
+        margin: 0 auto;
+    }
+
+    .hero-card {
+        background: rgba(20, 30, 65, 0.6);
+        backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 200, 220, 0.3);
+        border-radius: 56px;
+        padding: 2rem 1.8rem;
+        margin-bottom: 2rem;
+        text-align: center;
+        animation: floatGlow 4s ease-in-out infinite;
+    }
+    @keyframes floatGlow {
+        0%, 100% { transform: translateY(0px); }
+        50% { transform: translateY(-5px); }
+    }
+
+    h1 {
+        font-family: 'Playfair Display', serif;
+        font-size: clamp(2rem, 6vw, 3.5rem);
+        background: linear-gradient(135deg, #f5b8d4, #c8a8ff, #9ad4ff);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+        margin-bottom: 0.5rem;
+    }
+
+    .sub {
+        font-size: 1rem;
+        opacity: 0.8;
+        color: #ddd5ff;
+    }
+
+    .progress-container {
+        background: rgba(0, 0, 0, 0.4);
+        border-radius: 60px;
+        padding: 0.8rem 1.5rem;
+        margin-bottom: 1.5rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+    .progress-bar-wrapper {
+        flex: 2;
+        height: 12px;
+        background: rgba(255, 255, 255, 0.2);
+        border-radius: 20px;
+        overflow: hidden;
+    }
+    .progress-bar {
+        width: 0%;
+        height: 100%;
+        background: linear-gradient(90deg, #ff99cc, #ff6680);
+        border-radius: 20px;
+        transition: width 0.5s ease;
+    }
+    .progress-text {
+        font-size: 1.1rem;
+        font-weight: bold;
+        color: #ffddbb;
+    }
+
+    /* Сетка для планов */
+    .plans-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 0.8rem;
+        margin-bottom: 2rem;
+    }
+
+    .plan-item {
+        background: rgba(255, 255, 255, 0.06);
+        backdrop-filter: blur(8px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 60px;
+        padding: 0.8rem 1.2rem;
+        display: flex;
+        align-items: center;
+        gap: 0.8rem;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+    .plan-item:hover {
+        background: rgba(255, 200, 220, 0.15);
+        transform: translateX(5px);
+    }
+    .plan-item.completed {
+        background: rgba(100, 200, 150, 0.2);
+        border-color: #66cc88;
+        opacity: 0.7;
+    }
+    .plan-checkbox {
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        border: 2px solid #ffaacc;
+        background: rgba(255, 255, 255, 0.1);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.2s;
+    }
+    .plan-item.completed .plan-checkbox {
+        background: #66cc88;
+        border-color: #66cc88;
+    }
+    .plan-checkbox::after {
+        content: "✓";
+        font-size: 14px;
+        color: white;
+        opacity: 0;
+        transition: opacity 0.2s;
+    }
+    .plan-item.completed .plan-checkbox::after {
+        opacity: 1;
+    }
+    .plan-text {
+        flex: 1;
+        font-size: 0.9rem;
+        line-height: 1.3;
+    }
+    .plan-item.completed .plan-text {
+        text-decoration: line-through;
+        opacity: 0.7;
+    }
+    .plan-emoji {
+        font-size: 1.3rem;
+    }
+
+    .reset-btn {
+        background: rgba(255, 200, 220, 0.3);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        padding: 12px 28px;
+        border-radius: 60px;
+        color: white;
+        cursor: pointer;
+        font-size: 0.9rem;
+        transition: all 0.3s;
+        display: block;
+        margin: 0 auto;
+    }
+    .reset-btn:hover {
+        background: rgba(255, 200, 220, 0.5);
+        transform: scale(1.02);
+    }
+
+    .nav-links {
+        display: flex;
+        justify-content: center;
+        gap: 0.8rem;
+        flex-wrap: wrap;
+        margin-top: 2rem;
+    }
+    .nav-links a {
+        background: rgba(255, 255, 255, 0.08);
+        backdrop-filter: blur(12px);
+        padding: 10px 22px;
+        border-radius: 60px;
+        text-decoration: none;
+        color: #f0eaff;
+        font-size: 0.85rem;
+        transition: all 0.3s;
+    }
+    .nav-links a:hover {
+        background: rgba(255, 200, 220, 0.3);
+        transform: translateY(-2px);
+    }
+
+    .petal {
+        position: fixed;
+        pointer-events: none;
+        z-index: 100;
+        font-size: 1.2rem;
+        opacity: 0.6;
+        animation: fall linear infinite;
+    }
+    @keyframes fall {
+        0% { transform: translateY(-100px) rotate(0deg); opacity: 0; }
+        10% { opacity: 0.7; }
+        100% { transform: translateY(110vh) rotate(360deg); opacity: 0; }
+    }
+    /* ========== АНИМАЦИИ ДЛЯ ВСЕГО ТЕКСТА ========== */
+
+/* Плавное появление для всех текстовых блоков */
+.card p, .question, .contract p, .sign-line input, .random-plan, .gift-hint, .polaroid .caption {
+    animation: fadeInUp 0.6s ease-out forwards;
+    opacity: 0;
+}
+
+/* Задержки для каждого блока */
+.card:nth-child(1) p { animation-delay: 0.1s; }
+.card:nth-child(2) p { animation-delay: 0.2s; }
+.card:nth-child(3) .question { animation-delay: 0.3s; }
+.card:nth-child(4) p { animation-delay: 0.4s; }
+.card:nth-child(5) .random-plan { animation-delay: 0.5s; }
+
+/* Анимация появления */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(15px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Мягкое свечение для всего текста */
+.card p, .question, .contract p, .random-plan, .gift-hint, .polaroid .caption {
+    animation: softGlowText 3s ease-in-out infinite;
+}
+
+@keyframes softGlowText {
+    0%, 100% {
+        text-shadow: 0 0 3px rgba(255, 170, 204, 0.3);
+    }
+    50% {
+        text-shadow: 0 0 12px rgba(255, 170, 204, 0.6);
+    }
+}
+
+/* Лёгкое покачивание для заголовков и важного текста */
+h2, .gift-hint, .question strong, .random-plan {
+    animation: floatGentle 3s ease-in-out infinite;
+}
+
+@keyframes floatGentle {
+    0%, 100% {
+        transform: translateY(0px);
+    }
+    50% {
+        transform: translateY(-3px);
+    }
+}
+
+/* Отдельно для полей ввода */
+.sign-line input {
+    transition: all 0.3s;
+}
+.sign-line input:focus {
+    transform: scale(1.02);
+    box-shadow: 0 0 15px rgba(255, 170, 204, 0.5);
+}
+</style>
+</head>
+<body>
+
+<div class="stars" id="stars"></div>
+
+<div class="container">
+    <div class="hero-card">
+        <h1>☀️ 100 дел на лето ☀️</h1>
+        <p class="sub">отмечай выполненные пункты — будет конфетти! 🎉</p>
+    </div>
+
+    <div class="progress-container">
+        <div class="progress-bar-wrapper">
+            <div class="progress-bar" id="progressBar"></div>
+        </div>
+        <div class="progress-text" id="progressText">0 / 100</div>
+    </div>
+
+    <div class="plans-grid" id="plansGrid"></div>
+
+    <button class="reset-btn" id="resetBtn">🔄 сбросить все</button>
+
+    <div class="nav-links">
+        <a href="index.html">🏠 главная</a>
+        <a href="memes.html">🎭 кринж в картинках</a>
+       <a href="photos.html">❓ викторина + история</a>
+        <a href="quest.html"> 👾 письма</a>
+          <a href="and.html">🔗 💋💋💋</a>
+    </div>
+</div>
+
+<script>
+  // ========== 100 ПЛАНОВ НА ЛЕТО ==========
+const plans = [
+    "🍦 съесть мороженое на закате",
+    "🌊 искупаться в море/речке",
+    "🚲 покататься на великах ночью",
+    "🍉 устроить пикник в парке",
+    "📸 сделать 100 глупых фото",
+    "🎤 спеть в караоке (даже если фальшиво)",
+    "📚 прочитать по книге и обсудить",
+    "🌙 не спать до рассвета",
+    "🍕 съесть целую пиццу вдвоём",
+    "🎬 посмотреть ужастик под одеялом",
+    "☕ выпить кофе в уютной кофейне",
+    "🌸 посадить цветок",
+    "🌱 купить семена и вырастить растение",
+    "🚶‍♀️ пройти 100 000 шагов",
+    "🫲 выучить язык жестов",
+    "🕯️ сделать свечи своими руками",
+    "🎲 устроить день настольных игр",
+    "🧩 собрать пазл",
+    "🏕️ сделать ночёвку в палатке",
+    "🌼 сделать пикник по цветам",
+    "👕 вышить фразы на футболках",
+    "🎭 сделать маску своими руками",
+    "👘 день бюджетных косплеев",
+    "⏱️ одна секунда в день",
+    "💌 незаметно подкинуть письмо прохожему",
+    "🐠 завести рыбку",
+    "🎉 придумать собственный праздник",
+    "📸 повторить детские фото сейчас",
+    "🥗 неделю полезно питаться",
+    "🍳 приготовить что-нибудь играя в игру 'глухой', 'слепой', 'немой'",
+    "🫧 купить орбизы и наполнить ими тазик",
+    "🍰 съесть торт стаканами",
+    "🍬 приготовить жидкую конфету",
+    "🍦 неделя мороженого",
+    "🍓 приготовить фрукты в стекле",
+    "🧩 научиться собирать кубик Рубика",
+    "🍽️ поужинать/позавтракать на улице",
+    "🚆 поехать в другой город",
+    "🎬 снять мини-фильм",
+    "🎨 обмен рисунками",
+    "👗 кастомизировать старую одежду",
+    "🎣 сходить на рыбалку",
+    "👋 завести новые знакомства",
+    "🎤 снять свой стендап",
+    "💐 подарить букет маме",
+    "🍉 спиздить арбуз",
+    "🥤 приготовить лимонад",
+    "📺 посмотреть 10 аниме",
+    "📼 день ностальгии",
+    "🍕 приготовить пиццу",
+    "📵 день без гаджетов",
+    "✍️ надеть белую футболку и просить прохожих что-то написать на ней",
+    "🏆 попробовать побить рекорды Гиннеса",
+    "🏝️ искупаться на Мальдивах (или мечтать об этом)",
+    "🧼 устроить мыльную вечеринку",
+    "💇‍♀️ сплести расточки",
+    "🎵 записать песню",
+    "💅 сделать маникюр в цвет глаз",
+    "🌸 снять тренд 'цветы в волосах'",
+    "💎 сделать парное украшение из бусин",
+    "🪡 попробовать шить крестиком",
+    "🎭 снять пародию",
+    "📱 начать вести свой ТГК/ТТ/YouTube",
+    "🎒 снять тревел-блог",
+    "🤸‍♀️ посетить батутный центр как Курсед и Акума",
+    "📺 посмотреть Южный Парк",
+    "🏖️ сделать что-то из песка",
+    "👨‍👩‍👧 повторить фотографии родителей в молодости",
+    "🎬 смонтировать видео в конце лета со всеми приключениями",
+    "🍎 сделать компот",
+    "🔥 отметить Ивана Купала",
+    "🎂 испечь торт вместе",
+    "🍜 приготовить лапшу в 3 часа ночи",
+    "🎮 пройти игру вдвоём",
+    "💌 написать друг другу письма",
+    "🌧️ гулять под дождём",
+    "🕹️ найти старую приставку и поиграть",
+    "🧸 сходить в магазин игрушек",
+    "🎨 покрасить волосы в странный цвет",
+    "📷 сделать фотосессию в лифте",
+    "🍔 съесть бургер больше своей головы",
+    "🎲 поиграть в правду или действие",
+    "🌞 встретить рассвет",
+    "🧘 позаниматься йогой и поржать",
+    "🍿 посмотреть 3 фильма подряд",
+    "🇯🇵 попробовать новую кухню",
+    "🎈 надуть 100 шариков",
+    "🎁 сделать сюрприз просто так",
+    "🕯️ загадать желание на свечке",
+    "💗 обнять так, чтобы забыть всё плохое",
+    "✨ продолжать список самой",
+    "🔥 пожарить зефир на костре",
+    "🌌 лежать на траве и смотреть на облака",
+    "📸 сделать совместное фото каждый день",
+    "🕯️ загадать желание на падающую звезду",
+    "🎒 собраться в спонтанную поездку",
+    "📖 начать писать собственную книгу",
+    "📅 сделать и распечатать календарь",
+    "🎨 сходить в сешку",
+    "🍯 сделать варенье"
+];
+    // Сохраняем состояние в localStorage
+    let completed = JSON.parse(localStorage.getItem('summerPlans')) || new Array(plans.length).fill(false);
+    let lastCompletedIndex = -1;
+
+    function saveProgress() {
+        localStorage.setItem('summerPlans', JSON.stringify(completed));
+    }
+
+    function updateProgress() {
+        const completedCount = completed.filter(v => v === true).length;
+        const percent = (completedCount / plans.length) * 100;
+        document.getElementById('progressBar').style.width = percent + '%';
+        document.getElementById('progressText').innerHTML = `${completedCount} / ${plans.length}`;
+    }
+
+    function createConfetti() {
+        for (let i = 0; i < 80; i++) {
+            const c = document.createElement('div');
+            c.style.position = 'fixed';
+            c.style.left = Math.random() * 100 + 'vw';
+            c.style.top = '-20px';
+            c.style.width = (8 + Math.random() * 8) + 'px';
+            c.style.height = c.style.width;
+            c.style.backgroundColor = `hsl(${Math.random() * 360}, 100%, 70%)`;
+            c.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+            c.style.pointerEvents = 'none';
+            c.style.zIndex = '1000';
+            c.style.animation = `fall ${1.5 + Math.random() * 2}s linear forwards`;
+            document.body.appendChild(c);
+            setTimeout(() => c.remove(), 4000);
+        }
+    }
+
+    function renderPlans() {
+        const grid = document.getElementById('plansGrid');
+        grid.innerHTML = '';
+        plans.forEach((plan, index) => {
+            const item = document.createElement('div');
+            item.className = `plan-item ${completed[index] ? 'completed' : ''}`;
+            
+            const emojiMatch = plan.match(/^([\u{1F300}-\u{1F6FF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}]+)/u);
+            const emoji = emojiMatch ? emojiMatch[0] : '✨';
+            const text = plan.replace(emoji, '').trim();
+            
+            item.innerHTML = `
+                <div class="plan-emoji">${emoji}</div>
+                <div class="plan-text">${text}</div>
+                <div class="plan-checkbox"></div>
+            `;
+            item.addEventListener('click', (e) => {
+                e.stopPropagation();
+                if (!completed[index]) {
+                    completed[index] = true;
+                    item.classList.add('completed');
+                    updateProgress();
+                    saveProgress();
+                    createConfetti();
+                }
+            });
+            grid.appendChild(item);
+        });
+    }
+
+    document.getElementById('resetBtn').addEventListener('click', () => {
+        completed = new Array(plans.length).fill(false);
+        saveProgress();
+        updateProgress();
+        renderPlans();
+    });
+
+    // Звёзды
+    function createStars() {
+        const starsContainer = document.getElementById('stars');
+        for (let i = 0; i < 120; i++) {
+            const star = document.createElement('div');
+            star.classList.add('star');
+            star.style.left = Math.random() * 100 + '%';
+            star.style.top = Math.random() * 100 + '%';
+            star.style.width = Math.random() * 3 + 1 + 'px';
+            star.style.height = star.style.width;
+            star.style.animationDelay = Math.random() * 5 + 's';
+            star.style.animationDuration = 2 + Math.random() * 4 + 's';
+            starsContainer.appendChild(star);
+        }
+    }
+    createStars();
+
+    // Падающие лепестки
+    const petals = ['🌸', '💗', '✨', '⭐', '🫧', '🎀', '💖', '💕', '🌟', '🌺', '🍃', '☀️', '🍉', '🍦'];
+    function createPetal() {
+        const petal = document.createElement('div');
+        petal.className = 'petal';
+        petal.textContent = petals[Math.floor(Math.random() * petals.length)];
+        petal.style.left = Math.random() * 100 + '%';
+        petal.style.animationDuration = 5 + Math.random() * 8 + 's';
+        petal.style.fontSize = 1 + Math.random() * 1.5 + 'rem';
+        petal.style.opacity = 0.4 + Math.random() * 0.5;
+        document.body.appendChild(petal);
+        setTimeout(() => petal.remove(), 10000);
+    }
+    setInterval(createPetal, 300);
+
+    renderPlans();
+    updateProgress();
+</script>
+</body>
+</html>
